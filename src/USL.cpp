@@ -1,5 +1,6 @@
 #include "USL.hpp"
 #include <Geode/utils/web.hpp>
+#include <asp/time/Duration.hpp>
 #include <algorithm>
 #include <chrono>
 
@@ -189,6 +190,8 @@ namespace usl {
     namespace settings {
         bool placements() { return Mod::get()->getSettingValue<bool>("show-placements"); }
         bool points() { return Mod::get()->getSettingValue<bool>("show-points"); }
+        bool autoUpdate() { return Mod::get()->getSettingValue<bool>("auto-update"); }
+        bool autoInstallUpdates() { return Mod::get()->getSettingValue<bool>("auto-install-updates"); }
     }
 
     Store& Store::get() {
@@ -204,7 +207,7 @@ namespace usl {
         arc::Future<void> runFetch(std::string target, FetchDone done) {
             auto req = web::WebRequest()
                 .userAgent(fmt::format("USL-Geode/{}", Mod::get()->getVersion().toVString()))
-                .timeout(std::chrono::seconds(20));
+                .timeout(asp::Duration::fromSecs(20));
             auto res = co_await req.get(target);
 
             std::optional<matjson::Value> data;

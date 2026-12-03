@@ -19,7 +19,7 @@ public:
     void loadLevelsFailed(char const* key, int type) override;
     void loadLevelsFinished(cocos2d::CCArray* levels, char const* key) override;
     void loadLevelsFailed(char const* key) override;
-    void setupPageInfo(gd::string info, char const* key) override;
+    void setupPageInfo(std::string info, char const* key) override;
 
 protected:
     bool init(usl::ListType type);

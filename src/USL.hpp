@@ -109,6 +109,8 @@ namespace usl {
     namespace settings {
         bool placements();
         bool points();
+        bool autoUpdate();
+        bool autoInstallUpdates();
     }
 
     using Done = std::function<void(bool ok)>;

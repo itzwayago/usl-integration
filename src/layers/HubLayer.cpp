@@ -3,6 +3,7 @@
 #include "../UI.hpp"
 #include "../popups/PlayersPopup.hpp"
 #include "../popups/ChangesPopup.hpp"
+#include "../popups/UpdatePopup.hpp"
 
 using namespace geode::prelude;
 
@@ -71,7 +72,7 @@ bool USLHubLayer::init() {
     // Bottom row of plain green circle buttons, like the game's main menu.
     auto bottom = CCMenu::create();
     bottom->setID("actions-menu"_spr);
-    bottom->setContentSize({ 200.f, 40.f });
+    bottom->setContentSize({ 260.f, 40.f });
     bottom->setPosition({ winSize.width / 2.f, 34.f });
     auto addAction = [&](const char* iconFile, const char* id, std::function<void()> cb) {
         auto circle = CircleButtonSprite::create(usl::ui::crispSprite(iconFile), CircleBaseColor::Green, CircleBaseSize::Small);
@@ -83,12 +84,41 @@ bool USLHubLayer::init() {
     addAction("icon_players.png"_spr, "players-button", [] { USLPlayersPopup::create(usl::ListType::Classic)->show(); });
     addAction("icon_changes.png"_spr, "changes-button", [] { USLChangesPopup::create(usl::ListType::Classic)->show(); });
     addAction("icon_site.png"_spr, "site-button", [] { usl::ui::openSite("/"); });
+
+    auto updIcon = CCSprite::createWithSpriteFrameName("GJ_downloadsIcon_001.png");
+    if (!updIcon) updIcon = usl::ui::crispSprite("icon_changes.png"_spr);
+    auto updCircle = CircleButtonSprite::create(updIcon, CircleBaseColor::Green, CircleBaseSize::Small);
+    updCircle->setTopRelativeScale(0.85f);
+    if (auto badge = CCSprite::createWithSpriteFrameName("exMark_001.png")) {
+        badge->setScale(0.55f);
+        badge->setPosition({ updCircle->getContentWidth() - 5.f, updCircle->getContentHeight() - 5.f });
+        badge->setVisible(false);
+        updCircle->addChild(badge, 5);
+        m_updateBadge = badge;
+    }
+    auto updBtn = CCMenuItemExt::createSpriteExtra(updCircle, [](auto) {
+        if (auto popup = USLUpdatePopup::create()) popup->show();
+    });
+    updBtn->setID("update-button");
+    bottom->addChild(updBtn);
+
     bottom->setLayout(RowLayout::create()->setGap(14.f)->setAutoScale(false));
     addChild(bottom, 2);
+
+    auto verLabel = usl::ui::label(Mod::get()->getVersion().toVString(), "chatFont.fnt", 0.55f, { 200, 220, 245 });
+    verLabel->setAnchorPoint({ 1.f, 1.f });
+    verLabel->setPosition({ winSize.width - 12.f, winSize.height - 10.f });
+    verLabel->setID("version-label"_spr);
+    addChild(verLabel, 2);
 
     setKeypadEnabled(true);
 
     WeakRef<USLHubLayer> self = this;
+    m_updaterListenerId = usl::Updater::get().addListener([self](usl::UpdateInfo const& info) {
+        if (auto layer = self.lock()) layer->refreshUpdateBadge(info);
+    });
+    refreshUpdateBadge(usl::Updater::get().info());
+
     usl::Store::get().loadStats([self](bool ok) {
         if (auto layer = self.lock()) {
             if (ok) layer->refreshStats();
@@ -153,6 +183,20 @@ void USLHubLayer::refreshLevels() {
         auto size = store.levels(type).size();
         label->setString(fmt::format("{} {}", size, size == 1 ? "level" : "levels").c_str());
     }
+}
+
+void USLHubLayer::refreshUpdateBadge(usl::UpdateInfo const& info) {
+    if (!m_updateBadge) return;
+    bool show = info.state == usl::UpdateState::Available || info.state == usl::UpdateState::ReadyToRestart;
+    m_updateBadge->setVisible(show);
+}
+
+void USLHubLayer::onExit() {
+    if (m_updaterListenerId != 0) {
+        usl::Updater::get().removeListener(m_updaterListenerId);
+        m_updaterListenerId = 0;
+    }
+    CCLayer::onExit();
 }
 
 void USLHubLayer::openList(usl::ListType type) {

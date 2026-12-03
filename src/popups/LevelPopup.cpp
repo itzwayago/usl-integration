@@ -53,7 +53,7 @@ bool USLLevelPopup::init(usl::Level const& level) {
     setID("USLLevelPopup");
     m_level = level;
     setTitle(level.name.c_str(), "bigFont.fnt", 0.6f, 20.f);
-    if (m_title) m_title->limitLabelWidth(W - 70.f, 0.6f, 0.25f);
+    if (m_title) m_title->setLimitLabelWidth(W - 70.f, 0.6f, 0.25f);
 
     auto credits = level.verifier.empty()
         ? fmt::format("by {}", level.creator)

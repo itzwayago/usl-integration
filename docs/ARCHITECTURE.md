@@ -31,9 +31,14 @@ Requests run through `arc::Future` and `web::WebRequest`, then return to the mai
 - `LevelSearchLayer` adds the USL button to the search screen.
 - `LevelCell` adds a placement plate to normal and compact cells.
 - `LevelInfoLayer` adds the placement row and applies the USL rate to the difficulty face. The face is re-applied after `updateLabelValues`, `levelDownloadFinished` and `levelUpdateFinished`, because the game redraws it from the level's real rating.
+- `MenuLayer` displays a one-time non-intrusive update notification or restart prompt when `usl::Updater` finishes checking/staging outside of active gameplay or editor sessions.
 
 Hooks check for their own node IDs before adding anything. `LevelInfoLayer::init` can run more than once for the same level, and a missing node means another mod changed the layout; the hook then leaves the screen alone instead of crashing.
 
+## Updater
+
+`usl::Updater` (`src/Updater.cpp`, `src/UpdaterLogic.hpp`) checks `api.github.com/repos/itzwayago/usl-integration/releases/latest` (with a fallback to the HTML redirect on `github.com` when rate-limited). Downloads are strictly restricted to GitHub HTTPS hosts, hashed with SHA-256, unpacked into a temporary staging path to validate `ModMetadata` and platform binary presence via `checkTargetVersions()`, and written safely to the mod package path before prompting to restart.
+
 ## Settings
 
-`show-placements`, `show-points` and `fake-rate` are read where they are used, through `usl::settings` and `usl::rate`. Turning a setting off only stops the mod from drawing or replacing something; the saved level is never modified.
+`show-placements`, `show-points`, `fake-rate`, `auto-update` and `auto-install-updates` are read where they are used, through `usl::settings` and `usl::rate`. Turning a display setting off only stops the mod from drawing or replacing something; the saved level is never modified.

@@ -5,11 +5,9 @@
 
 using namespace geode::prelude;
 
-// Geode 5.11.2 reads list cell types from the game binary, where Level is 5. The SDK
-// bindings on main dropped User, which renumbers Level to 4; passing the header's name
-// then asks the loader for Achievement cells and crashes on level data. Use the value
-// the loader actually has, not the one the current headers happen to give the name.
-constexpr auto LEVEL_CELL_TYPE = static_cast<BoomListType>(5);
+// In GD 2.2091 BoomListType::User was removed, so BoomListType::Level is 4 again.
+static_assert(static_cast<int>(BoomListType::Level) == 4);
+constexpr auto LEVEL_CELL_TYPE = BoomListType::Level;
 
 namespace {
     constexpr float LIST_W = 356.f;
@@ -313,7 +311,7 @@ void USLListLayer::loadLevelsFailed(char const* key) {
     showError("GD servers didn't answer.\nTry again in a moment.");
 }
 
-void USLListLayer::setupPageInfo(gd::string, char const*) {}
+void USLListLayer::setupPageInfo(std::string, char const*) {}
 
 bool USLListLayer::isCurrentKey(char const* key) const {
     if (!key) return true;
@@ -369,7 +367,7 @@ void USLListLayer::keyBackClicked() {
 void USLListLayer::onExit() {
     auto glm = GameLevelManager::get();
     if (glm->m_levelManagerDelegate == this) glm->m_levelManagerDelegate = nullptr;
-    if (m_search) m_search->defocus();
+    if (m_search) m_search->unfocus();
     CCLayer::onExit();
 }
 

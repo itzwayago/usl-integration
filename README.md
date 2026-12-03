@@ -5,8 +5,8 @@
 <h1 align="center">USL Integration</h1>
 
 <p align="center">
-  <a href="https://geode-sdk.org"><img src="https://img.shields.io/badge/Geode-5.11.2-5967c9" alt="Geode 5.11.2"></a>
-  <a href="https://geometrydash.com"><img src="https://img.shields.io/badge/GD-2.2081-00aff0" alt="Geometry Dash 2.2081"></a>
+  <a href="https://geode-sdk.org"><img src="https://img.shields.io/badge/Geode-6.1.0-5967c9" alt="Geode 6.1.0"></a>
+  <a href="https://geometrydash.com"><img src="https://img.shields.io/badge/GD-2.2091-00aff0" alt="Geometry Dash 2.2091"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
 </p>
 
@@ -23,11 +23,12 @@ The mod brings all five USL rankings, placements, rates, player leaderboards and
 - **Players**: the top 100 of each list with records, verified levels and hardest level.
 - **Recent changes** for each list.
 - **Search and filters** by name, creator, verifier, placement or level ID, plus Main, Extended and Advanced categories.
-- **Settings** to turn placements, points or USL rates off independently.
+- **Built-in updater** that checks GitHub Releases automatically, verifies downloaded `.geode` archives (SHA-256, mod ID, version, target GD/Geode compatibility) and prompts for a safe restart.
+- **Settings** to turn placements, points, USL rates or update behavior on/off independently.
 
 ## Installation
 
-1. Install [Geode](https://geode-sdk.org) for Geometry Dash 2.2081.
+1. Install [Geode](https://geode-sdk.org) for Geometry Dash 2.2091.
 2. Download the `.geode` file from [Releases](https://github.com/itzwayago/usl-integration/releases) and drop it into your Geode `mods` folder.
 
 The mod only reads public list data from `ultimateshittylist.fun`. It does not send your account or level data anywhere.
@@ -53,13 +54,15 @@ Set `GEODE_SDK` if the SDK is not next to the project. The GitHub workflow build
 
 ```
 src/
-  USL.cpp/.hpp        API client, cache, list metadata
-  UI.cpp/.hpp         shared GD-style widgets
-  Rate.cpp/.hpp       USL rates applied to difficulty sprites
-  hooks/              LevelCell, LevelInfoLayer, LevelSearchLayer
-  layers/             hub and list browser
-  popups/             level card, players, changes
-resources/            sprites and list icons
+  USL.cpp/.hpp           API client, cache, list metadata
+  UI.cpp/.hpp            shared GD-style widgets
+  Rate.cpp/.hpp          USL rates applied to difficulty sprites
+  Updater.cpp/.hpp       GitHub Releases updater & staged installer
+  UpdaterLogic.hpp       pure C++23 URL/digest/note helpers
+  hooks/                 LevelCell, LevelInfoLayer, LevelSearchLayer, MenuLayer
+  layers/                hub and list browser
+  popups/                level card, players, changes, updates
+resources/               sprites and list icons
 ```
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the cache, the screens and the hooks.

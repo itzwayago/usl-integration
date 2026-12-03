@@ -24,10 +24,11 @@ Every spam list keeps its own placements, points and players.
 - **Level card.** Tap the placement on a level page to see the rate, points, list percent and every record with its video.
 - **Players.** The top 100 of each list, with records, verified levels and their hardest level.
 - **Recent changes.** New levels, moves and removals as they happen.
+- **Built-in updater.** Checks GitHub Releases for newer versions and lets you update from the USL hub.
 
 ## Settings
 
-Placements, points and USL rates can each be turned off in the mod settings. Rates only change how the face looks: your saved levels and the real game rating are never touched.
+Placements, points, USL rates and update checks can each be configured in the mod settings. Rates only change how the face looks: your saved levels and the real game rating are never touched.
 
 ## Privacy
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.3.0
+
+- Updated to Geometry Dash 2.2091 and Geode v6.1.0.
+- Added a built-in auto-updater backed by GitHub Releases (`itzwayago/usl-integration`) with SHA-256 and package compatibility verification, release notes preview, skip option, and restart prompt.
+- Added an Updates button and version indicator in the USL hub, plus startup and background auto-download settings.
+
 ## v1.2.0
 
 - Fixed a crash when opening a list page. Newer bindings renumbered `Level` onto `Achievement`, so the game tried to build achievement cells from level data. The list now passes the value the 5.11.2 loader uses.
