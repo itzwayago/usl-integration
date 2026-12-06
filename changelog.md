@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.3.1
+
+- Fixed shifted `ScrollLayer` lists in Players, Recent Changes, and Level Details popups under Geode v6 (centered anchor point).
+- Hardened `USLListLayer` lifecycle and list switching: cleared `GameLevelManager` delegate in destructor, stopped duplicate page requests on first `onEnter`, guarded null pointers/IDs and rapid list transitions, and avoided destroying active switcher/update buttons synchronously from their own click handlers.
+
 ## v1.3.0
 
 - Updated to Geometry Dash 2.2091 and Geode v6.1.0.

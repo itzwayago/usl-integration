@@ -142,7 +142,13 @@ void USLUpdatePopup::refresh(usl::UpdateInfo const& info) {
         m_notesLabel->setLimitLabelSize({ 300.f, 74.f }, 0.72f, 0.35f);
     }
 
-    rebuildButtons(info);
+    WeakRef<USLUpdatePopup> self = this;
+    auto infoCopy = info;
+    queueInMainThread([self, infoCopy = std::move(infoCopy)]() {
+        if (auto popup = self.lock()) {
+            popup->rebuildButtons(infoCopy);
+        }
+    });
 }
 
 void USLUpdatePopup::rebuildButtons(usl::UpdateInfo const& info) {

@@ -9,6 +9,7 @@ class USLListLayer : public cocos2d::CCLayer, public LevelManagerDelegate {
 public:
     static USLListLayer* create(usl::ListType type);
     static cocos2d::CCScene* scene(usl::ListType type);
+    ~USLListLayer() override;
 
     void keyBackClicked() override;
     void keyDown(cocos2d::enumKeyCodes key, double timestamp) override;
@@ -42,6 +43,7 @@ protected:
     std::string m_category;
     int m_page = 1;
     int m_perPage = 10;
+    bool m_enteredOnce = false;
     std::string m_pendingKey;
 
     GJListLayer* m_list = nullptr;

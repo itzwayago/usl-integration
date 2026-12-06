@@ -14,10 +14,46 @@ bool USLListPopup::initList(usl::ListType type, std::string const& title, CCSize
     m_mainLayer->addChild(frame);
 
     m_scroll = ScrollLayer::create(listSize);
-    m_scroll->setPosition({ size.width / 2.f - listSize.width / 2.f, 20.f });
+    m_scroll->setPosition(frame->getPosition());
     m_scroll->m_contentLayer->setLayout(ScrollLayer::createDefaultListLayout(2.f));
     m_scroll->setID("list"_spr);
     m_mainLayer->addChild(m_scroll, 2);
+
+    float switcherW = std::min(260.f, m_size.width - 60.f);
+    constexpr float switcherH = 24.f;
+    auto switcher = CCNode::create();
+    switcher->setID("list-switcher"_spr);
+    switcher->setAnchorPoint({ 0.5f, 0.5f });
+    switcher->setContentSize({ switcherW, switcherH });
+    switcher->setPosition({ m_size.width / 2.f, m_size.height - 44.f });
+
+    auto switcherMenu = CCMenu::create();
+    switcherMenu->setPosition({ 0.f, 0.f });
+    switcherMenu->setContentSize({ switcherW, switcherH });
+    switcher->addChild(switcherMenu);
+
+    auto addArrow = [&](bool next) {
+        auto spr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
+        spr->setScale(0.45f);
+        if (next) spr->setFlipX(true);
+        auto btn = CCMenuItemExt::createSpriteExtra(spr, [this, delta = next ? 1 : -1](auto) {
+            auto count = static_cast<int>(usl::LIST_COUNT);
+            auto nextType = usl::LIST_TYPES[static_cast<size_t>((static_cast<int>(m_type) + delta + count) % count)];
+            selectList(nextType);
+        });
+        btn->setID(next ? "next-list-button" : "prev-list-button");
+        btn->setPosition({ next ? switcherW - 10.f : 10.f, switcherH / 2.f });
+        switcherMenu->addChild(btn);
+    };
+    addArrow(false);
+    addArrow(true);
+
+    m_listNameLabel = usl::ui::label(usl::listName(type), "bigFont.fnt", 0.5f);
+    m_listNameLabel->limitLabelWidth(switcherW - 50.f, 0.5f, 0.2f);
+    m_listNameLabel->setPosition({ switcherW / 2.f, switcherH / 2.f });
+    m_listNameLabel->setID("list-name");
+    switcher->addChild(m_listNameLabel);
+    m_mainLayer->addChild(switcher, 5);
 
     m_spinner = LoadingSpinner::create(36.f);
     m_spinner->setPosition(frame->getPosition());
@@ -38,10 +74,11 @@ float USLListPopup::rowWidth() const {
 
 void USLListPopup::selectList(usl::ListType type) {
     m_type = type;
-    if (m_switcher) m_switcher->removeFromParent();
-    m_switcher = usl::ui::listSwitcher(type, std::min(260.f, m_size.width - 60.f), [this](usl::ListType next) { selectList(next); });
-    m_switcher->setPosition({ m_size.width / 2.f, m_size.height - 44.f });
-    m_mainLayer->addChild(m_switcher, 5);
+    if (m_listNameLabel) {
+        float switcherW = std::min(260.f, m_size.width - 60.f);
+        m_listNameLabel->setString(usl::listName(type));
+        m_listNameLabel->limitLabelWidth(switcherW - 50.f, 0.5f, 0.2f);
+    }
 
     clearRows();
     m_status->setVisible(false);

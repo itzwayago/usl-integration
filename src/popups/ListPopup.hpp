@@ -20,7 +20,7 @@ protected:
     virtual void load(usl::ListType type) = 0;
 
     usl::ListType m_type = usl::ListType::Classic;
-    cocos2d::CCNode* m_switcher = nullptr;
+    cocos2d::CCLabelBMFont* m_listNameLabel = nullptr;
     geode::ScrollLayer* m_scroll = nullptr;
     geode::LoadingSpinner* m_spinner = nullptr;
     cocos2d::CCLabelBMFont* m_status = nullptr;

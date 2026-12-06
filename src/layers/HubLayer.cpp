@@ -200,6 +200,7 @@ void USLHubLayer::onExit() {
 }
 
 void USLHubLayer::openList(usl::ListType type) {
+    if (CCDirector::get()->getIsTransitioning()) return;
     CCDirector::get()->pushScene(CCTransitionFade::create(0.5f, USLListLayer::scene(type)));
 }
 

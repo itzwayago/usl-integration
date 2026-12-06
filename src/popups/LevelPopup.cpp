@@ -93,7 +93,7 @@ bool USLLevelPopup::init(usl::Level const& level) {
     m_mainLayer->addChild(frame);
 
     m_scroll = ScrollLayer::create(listSize);
-    m_scroll->setPosition({ W / 2.f - listSize.width / 2.f, 46.f });
+    m_scroll->setPosition(frame->getPosition());
     m_scroll->m_contentLayer->setLayout(ScrollLayer::createDefaultListLayout(2.f));
     m_mainLayer->addChild(m_scroll, 2);
 

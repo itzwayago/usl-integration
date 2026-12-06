@@ -55,6 +55,12 @@ USLListLayer* USLListLayer::create(usl::ListType type) {
     return nullptr;
 }
 
+USLListLayer::~USLListLayer() {
+    if (auto glm = GameLevelManager::get(); glm && glm->m_levelManagerDelegate == this) {
+        glm->m_levelManagerDelegate = nullptr;
+    }
+}
+
 CCScene* USLListLayer::scene(usl::ListType type) {
     auto scene = CCScene::create();
     scene->addChild(USLListLayer::create(type));
@@ -144,10 +150,13 @@ bool USLListLayer::init(usl::ListType type) {
     m_search->setScale(0.75f);
     m_search->setMaxCharCount(40);
     m_search->setID("search-input"_spr);
-    m_search->setCallback([this](std::string const&) {
+    WeakRef<USLListLayer> searchSelf = this;
+    m_search->setCallback([searchSelf](std::string const&) {
+        auto layer = searchSelf.lock();
+        if (!layer) return;
         // Wait until typing stops so every keystroke doesn't hit the GD servers.
-        unschedule(schedule_selector(USLListLayer::onSearchTimer));
-        scheduleOnce(schedule_selector(USLListLayer::onSearchTimer), 0.45f);
+        layer->unschedule(schedule_selector(USLListLayer::onSearchTimer));
+        layer->scheduleOnce(schedule_selector(USLListLayer::onSearchTimer), 0.45f);
     });
     addChild(m_search, 5);
 
@@ -244,26 +253,45 @@ void USLListLayer::showPage(int page) {
     size_t end = std::min(begin + m_perPage, m_filtered.size());
     std::string ids;
     for (size_t i = begin; i < end; i++) {
-        if (i > begin) ids += ",";
+        if (m_filtered[i].gdId <= 0) continue;
+        if (!ids.empty()) ids += ",";
         ids += std::to_string(m_filtered[i].gdId);
     }
 
     m_pageInfo->setString(fmt::format("{} to {} of {}", begin + 1, end, m_filtered.size()).c_str());
 
+    if (ids.empty()) {
+        setListView(CCArray::create());
+        showError("No valid GD level IDs on this page.");
+        return;
+    }
+
     showLoading(true);
     auto glm = GameLevelManager::get();
+    if (!glm) {
+        showError("GameLevelManager unavailable.");
+        return;
+    }
     glm->m_levelManagerDelegate = this;
 
     auto search = GJSearchObject::create(SearchType::Type26);
-    search->m_searchQuery = ids;
-    std::string key = search->getKey();
-    m_pendingKey = key;
-    if (auto stored = glm->getStoredOnlineLevels(key.substr(std::max<ptrdiff_t>(0, static_cast<ptrdiff_t>(key.size()) - 256)).c_str())) {
-        setListView(stored);
-        showLoading(false);
-    } else {
-        glm->getOnlineLevels(search);
+    if (!search) {
+        showError("Could not start level search.");
+        return;
     }
+    search->m_searchQuery = ids;
+    char const* rawKey = search->getKey();
+    std::string key = rawKey ? rawKey : "";
+    m_pendingKey = key;
+    if (!key.empty()) {
+        auto cacheKey = key.substr(std::max<ptrdiff_t>(0, static_cast<ptrdiff_t>(key.size()) - 256));
+        if (auto stored = glm->getStoredOnlineLevels(cacheKey.c_str())) {
+            setListView(stored);
+            showLoading(false);
+            return;
+        }
+    }
+    glm->getOnlineLevels(search);
 }
 
 void USLListLayer::setListView(CCArray* levels) {
@@ -271,11 +299,11 @@ void USLListLayer::setListView(CCArray* levels) {
     std::unordered_map<int, int> order;
     size_t begin = static_cast<size_t>(m_perPage * (m_page - 1));
     for (size_t i = begin; i < std::min(begin + m_perPage, m_filtered.size()); i++) {
-        order[m_filtered[i].gdId] = m_filtered[i].rank;
+        if (m_filtered[i].gdId > 0) order[m_filtered[i].gdId] = m_filtered[i].rank;
     }
     std::vector<GJGameLevel*> sorted;
     for (auto level : CCArrayExt<GJGameLevel*>(levels)) {
-        if (order.contains(level->m_levelID.value())) sorted.push_back(level);
+        if (level && order.contains(level->m_levelID.value())) sorted.push_back(level);
     }
     std::ranges::sort(sorted, {}, [&](GJGameLevel* l) { return order[l->m_levelID.value()]; });
     auto arr = CCArray::create();
@@ -283,10 +311,13 @@ void USLListLayer::setListView(CCArray* levels) {
 
     // GJListLayer releases m_listView on destruction, so it holds an extra reference.
     if (auto old = m_list->m_listView) {
+        m_list->m_listView = nullptr;
         old->removeFromParent();
         old->release();
     }
     auto view = CustomListView::create(arr, LEVEL_CELL_TYPE, LIST_H, LIST_W);
+    if (!view) return;
+    view->setID("list-view");
     view->retain();
     m_list->addChild(view, 6, 9);
     m_list->m_listView = view;
@@ -321,8 +352,15 @@ bool USLListLayer::isCurrentKey(char const* key) const {
 
 void USLListLayer::onEnter() {
     CCLayer::onEnter();
+    if (!m_enteredOnce) {
+        m_enteredOnce = true;
+        return;
+    }
     // A page request may have been dropped while a level page was on top.
-    if (m_spinner && m_spinner->isVisible() && !m_filtered.empty()) showPage(m_page);
+    auto glm = GameLevelManager::get();
+    if (m_spinner && m_spinner->isVisible() && !m_filtered.empty() && (!glm || glm->m_levelManagerDelegate != this)) {
+        showPage(m_page);
+    }
 }
 
 void USLListLayer::showLoading(bool loading) {

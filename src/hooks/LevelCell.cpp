@@ -7,7 +7,7 @@ using namespace geode::prelude;
 class $modify(USLLevelCell, LevelCell) {
     void loadFromLevel(GJGameLevel* level) {
         LevelCell::loadFromLevel(level);
-        if (!level || level->m_levelType == GJLevelType::Main || level->m_levelType == GJLevelType::Editor) return;
+        if (!level || !m_mainLayer || level->m_levelType == GJLevelType::Main || level->m_levelType == GJLevelType::Editor) return;
 
         auto entry = usl::Store::get().byGdId(level->m_levelID.value());
         if (!entry) return;

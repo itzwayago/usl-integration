@@ -10,7 +10,7 @@ namespace usl::ui {
         // Without mipmaps such a downscale skips texels and the outline breaks up,
         // so every mod texture gets them once. GLES2 only mipmaps power-of-two sizes.
         void smooth(CCTexture2D* texture) {
-            if (!texture || texture->hasMipmaps()) return;
+            if (!texture || texture->getName() == 0 || texture->hasMipmaps()) return;
             auto w = texture->getPixelsWide();
             auto h = texture->getPixelsHigh();
             auto pot = [](unsigned int v) { return v > 0 && (v & (v - 1)) == 0; };
